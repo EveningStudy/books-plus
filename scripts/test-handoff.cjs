@@ -141,7 +141,60 @@ function pdf() {
     console.log("opening EPUB");
     await card("Handoff Fixture").click();
     await page.waitForSelector(".epub-container iframe");
-    await page.waitForTimeout(1800);
+    // Issue #3: floating controls must not resize the page or steal text clicks.
+    const { width, height } = await page
+      .locator(".reader-layout")
+      .boundingBox();
+    const controls = (top, bottom) =>
+      page.waitForFunction(
+        ([top, bottom]) =>
+          [".reader-toolbar", ".reading-progress", ".narration-bar"].every(
+            (selector, i) =>
+              Number(
+                getComputedStyle(document.querySelector(selector)).opacity,
+              ) === (i ? bottom : top),
+          ),
+        [top, bottom],
+        { timeout: 6000 },
+      );
+    const center = () => page.mouse.move(width / 2, height / 2);
+    const topEdge = () => page.mouse.move(width / 2, 3);
+    const frameHeight = () =>
+      page
+        .locator(".epub-container iframe")
+        .first()
+        .evaluate((f) => f.clientHeight);
+    await center();
+    await controls(1, 1);
+    const fullHeight = await frameHeight();
+    await controls(0, 0);
+    await page.mouse.move(width / 2, height - 3);
+    await controls(0, 1);
+    await page.locator(".reading-progress input").hover();
+    await controls(0, 1);
+    assert.equal(await frameHeight(), fullHeight);
+    await topEdge();
+    await controls(1, 0);
+    assert.equal(await frameHeight(), fullHeight);
+    await page.getByRole("button", { name: "主题与设置", exact: true }).click();
+    const autoHide = page.getByRole("switch", { name: "自动隐藏阅读控件" });
+    assert.equal(await autoHide.getAttribute("aria-checked"), "true");
+    await autoHide.click();
+    await page.locator(".popover-dismiss").click();
+    await center();
+    await controls(1, 1);
+    await page.waitForFunction((height) => {
+      const frame = document.querySelector(".epub-container iframe");
+      return frame?.clientHeight > 0 && frame.clientHeight < height;
+    }, fullHeight);
+    await page.waitForTimeout(600);
+    assert.equal(
+      (await json(path.join(user, "config.json"))).settings.autoHideControls,
+      false,
+    );
+    results.push(
+      "default auto-hide, edge reveal, stable pagination and saved opt-out",
+    );
     const own = () =>
       json(path.join(user, "libraries", remote.libraryKey, "state-v1.json"), {
         books: {},

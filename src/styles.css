@@ -1041,6 +1041,73 @@ h3 {
   margin-top: 3px;
   color: #999;
 }
+/* Floating controls leave pagination unchanged while they fade in and out. */
+.auto-hide-controls {
+  .reader-toolbar,
+  .reading-progress,
+  .narration-bar {
+    position: absolute;
+    inset-inline: 0;
+    background: var(--page-background);
+  }
+  .reader-toolbar {
+    top: 0;
+  }
+  .reading-progress {
+    bottom: 64px;
+    z-index: 5;
+  }
+  .narration-bar {
+    bottom: 0;
+  }
+  .popover-dismiss {
+    bottom: 0;
+  }
+  /* Keep the drawer and the handoff prompt below the pinned toolbar. */
+  &:has(.reader-drawer, .remote-reading) .reader-toolbar {
+    position: static;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reader-toolbar,
+    .reading-progress,
+    .narration-bar,
+    .now-speaking {
+      transition: opacity 160ms;
+    }
+  }
+  &:not([data-controls-intro]) {
+    /* Only the page margins catch the pointer when controls are hidden. */
+    .reader-toolbar::before,
+    .narration-bar::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: auto;
+      z-index: -1;
+    }
+    .reader-toolbar::before {
+      top: 0;
+      height: 24px;
+    }
+    .narration-bar::after {
+      bottom: 0;
+      height: 16px;
+    }
+    &:not(:has(.theme-popover, .reader-drawer, .remote-reading))
+      .reader-toolbar:not(:hover, :active, :has(:focus-visible)),
+    &:not(
+        :has(
+          :is(.reading-progress, .narration-bar):is(:hover, :active),
+          :is(.reading-progress, .narration-bar)
+            :is(:focus-visible, select:open)
+        )
+      )
+      :is(.reading-progress, .narration-bar, .now-speaking) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
 .reader-drawer {
   width: 285px;
   flex-shrink: 0;

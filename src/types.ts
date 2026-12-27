@@ -42,6 +42,7 @@ export type SubtitleSettings = {
 };
 export type AppSettings = {
   language?: "zh" | "en";
+  autoHideControls?: boolean;
   updates?: { autoCheck?: boolean; autoDownload?: boolean };
   mac?: MacSettings;
   reading?: ReadSettings;

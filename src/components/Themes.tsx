@@ -6,9 +6,13 @@ import { Range, Switch, IconButton } from "./Primitives";
 export function Themes({
   settings: s,
   onChange,
+  autoHideControls,
+  onAutoHideChange,
 }: {
   settings: ReadSettings;
   onChange: (s: ReadSettings) => void;
+  autoHideControls: boolean;
+  onAutoHideChange: (value: boolean) => void;
 }) {
   useLocale();
   const update = (patch: Partial<ReadSettings>) => onChange({ ...s, ...patch });
@@ -54,6 +58,19 @@ export function Themes({
           </button>
         ))}
       </div>
+      <div className="setting-row">
+        <span>{t("自动隐藏阅读控件")}</span>
+        <Switch
+          label={t("自动隐藏阅读控件")}
+          checked={autoHideControls}
+          onChange={onAutoHideChange}
+        />
+      </div>
+      {autoHideControls ? (
+        <p className="help">
+          {t("鼠标移到顶部显示工具栏，移到底部显示进度条和朗读控件。")}
+        </p>
+      ) : null}
       <label className="setting-row">
         <span>{t("翻页效果")}</span>
         <select

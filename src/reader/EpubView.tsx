@@ -407,6 +407,28 @@ export const EpubView = forwardRef<ReaderHandle, ReaderProps>(
       };
     }, [props.bookId, props.bytes]);
     useEffect(() => {
+      const host = container.current;
+      const rendition = renditionRef.current;
+      if (!rendered || !host || !rendition) return;
+      // epub.js listens for window resizes, but reader controls can resize
+      // the page without changing the window. Resize keeps the current CFI.
+      let width = host.clientWidth;
+      let height = host.clientHeight;
+      const observer = new ResizeObserver(() => {
+        if (
+          host.clientWidth &&
+          host.clientHeight &&
+          (host.clientWidth !== width || host.clientHeight !== height)
+        ) {
+          width = host.clientWidth;
+          height = host.clientHeight;
+          rendition.resize(width, height);
+        }
+      });
+      observer.observe(host);
+      return () => observer.disconnect();
+    }, [rendered]);
+    useEffect(() => {
       const rendition = renditionRef.current;
       if (!rendition) return;
       const cfi = locationRef.current?.start.cfi;

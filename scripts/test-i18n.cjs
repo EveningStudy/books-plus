@@ -43,7 +43,19 @@ const { atomicJson } = require("../desktop/library.cjs");
     page.on("pageerror", (e) => errors.push(e.message));
     await page.waitForSelector(".library-header");
   };
+  const revealToolbar = async () => {
+    if (await page.locator(".reader-toolbar").count()) {
+      await page.mouse.move(200, 3);
+      await page.waitForFunction(
+        () =>
+          Number(
+            getComputedStyle(document.querySelector(".reader-toolbar")).opacity,
+          ) === 1,
+      );
+    }
+  };
   const lang = async (value) => {
+    await revealToolbar();
     await page
       .locator(".language-switcher:visible")
       .last()
@@ -256,6 +268,7 @@ const { atomicJson } = require("../desktop/library.cjs");
       .getByRole("button", { name: "Hide subtitles", exact: true })
       .waitFor();
     await page.evaluate(() => window.reader.showOverlay(false));
+    await revealToolbar();
     await page.getByRole("button", { name: "Books", exact: true }).click();
     await page.locator("summary").first().click();
     await page

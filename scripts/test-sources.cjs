@@ -184,10 +184,21 @@ function pagePng(color) {
         before,
       before,
     );
+    const revealToolbar = async () => {
+      await page.mouse.move(200, 3);
+      await page.waitForFunction(
+        () =>
+          Number(
+            getComputedStyle(document.querySelector(".reader-toolbar")).opacity,
+          ) === 1,
+      );
+    };
+    await revealToolbar();
     await page
       .getByRole("button", { name: "Add bookmark", exact: true })
       .click();
     await page.waitForTimeout(600);
+    await revealToolbar();
     await page.getByRole("button", { name: "Books", exact: true }).click();
     loaded = await data();
     const comic = loaded.books.find((b) => b.title === "Synthetic Comic");
@@ -287,6 +298,7 @@ function pagePng(color) {
         document.querySelector('input[aria-label="Reading progress"]').value ===
         "1000",
     );
+    await revealToolbar();
     await page.getByRole("button", { name: "Books", exact: true }).click();
     assert.equal(
       (await json(path.join(root, "catalog.json"))).books.length,

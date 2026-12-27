@@ -90,6 +90,13 @@ export function Reader({
   useLocale();
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [ready, setReady] = useState(false);
+  const autoHideControls = settings.autoHideControls ?? true;
+  const [showIntro, setShowIntro] = useState(true);
+  useEffect(() => {
+    if (!ready || !showIntro) return;
+    const timer = setTimeout(() => setShowIntro(false), 2500);
+    return () => clearTimeout(timer);
+  }, [ready, showIntro]);
   const [fatal, setFatal] = useState("");
   const [themeOpen, setThemeOpen] = useState(false);
   const [drawer, setDrawer] = useState<"contents" | "marks" | "search" | null>(
@@ -425,8 +432,11 @@ export function Reader({
   return (
     <div
       className={
-        "reader-layout" + (reading.theme === "focus" ? " dark-reader" : "")
+        "reader-layout" +
+        (reading.theme === "focus" ? " dark-reader" : "") +
+        (autoHideControls ? " auto-hide-controls" : "")
       }
+      data-controls-intro={showIntro || undefined}
       style={
         {
           "--page-background": currentTheme.bg,
@@ -738,7 +748,12 @@ export function Reader({
             className="popover-dismiss"
             onClick={() => setThemeOpen(false)}
           />
-          <Themes settings={reading} onChange={changeReading} />
+          <Themes
+            settings={reading}
+            onChange={changeReading}
+            autoHideControls={autoHideControls}
+            onAutoHideChange={(value) => onChange({ autoHideControls: value })}
+          />
         </>
       ) : null}
       {selection?.text ? (

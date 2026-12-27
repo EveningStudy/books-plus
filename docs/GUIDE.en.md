@@ -94,6 +94,8 @@ Hover over a book and click **…** for more options: add to favorites or want-t
 
 Click a cover to open the book. Turn pages with **← →** or **PageUp / PageDown**, drag the progress bar at the bottom to jump around, and click **图书** (Books) in the top-left to go back to your library. Your place is saved automatically.
 
+While reading, the top toolbar, bottom progress bar and playback controls hide automatically—move the pointer to the top or bottom edge to reveal them, or turn off **Auto-hide reading controls** under **Aa** to keep them visible.
+
 ![Two-page reading](assets/screenshots/reader-light.png)
 
 ### Adjusting the layout

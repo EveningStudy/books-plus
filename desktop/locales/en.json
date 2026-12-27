@@ -306,6 +306,8 @@
   "阅读字号": "Reading font size",
   "增大字号": "Increase font size",
   "{0}主题": "{0} theme",
+  "自动隐藏阅读控件": "Auto-hide reading controls",
+  "鼠标移到顶部显示工具栏，移到底部显示进度条和朗读控件。": "Move the pointer to the top for the toolbar or the bottom for progress and playback controls.",
   "翻页效果": "Page transition",
   "拟真卷页": "Page curl",
   "滑动": "Slide",
